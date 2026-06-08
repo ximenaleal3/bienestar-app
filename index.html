@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bienestar con Ximena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a4a3a;
+    --green-mid: #2d7a5f;
+    --green-soft: #4aab87;
+    --green-light: #a8ddc9;
+    --green-pale: #e8f5f0;
+    --cream: #faf7f2;
+    --cream-dark: #f0ebe0;
+    --text-dark: #1c1c1a;
+    --text-mid: #4a4a45;
+    --text-soft: #888880;
+    --white: #ffffff;
+    --border: rgba(26,74,58,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* SPLASH / LOGIN */
+  #splash {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--green-deep);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #splash::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(74,171,135,0.12);
+    top: -100px; right: -100px;
+  }
+  #splash::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(168,221,201,0.08);
+    bottom: -50px; left: -80px;
+  }
+
+  .splash-logo {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative; z-index: 1;
+  }
+
+  .splash-icon {
+    width: 72px; height: 72px;
+    background: var(--green-soft);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 32px;
+  }
+
+  .splash-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .splash-sub {
+    font-size: 0.95rem;
+    color: var(--green-light);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+
+  .auth-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 100%;
+    max-width: 380px;
+    position: relative; z-index: 1;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.75rem;
+    background: var(--cream);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .auth-tab.active {
+    background: var(--white);
+    color: var(--text-dark);
+    font-weight: 500;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .field {
+    margin-bottom: 1rem;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--green-soft);
+    background: var(--white);
+  }
+
+  .btn-main {
+    width: 100%;
+    padding: 13px;
+    background: var(--green-deep);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.2s;
+  }
+
+  .btn-main:hover { background: var(--green-mid); }
+
+  .auth-note {
+    font-size: 12px;
+    color: var(--text-soft);
+    text-align: center;
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+
+  /* APP SHELL */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .topbar-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .topbar-dot {
+    width: 32px; height: 32px;
+    background: var(--green-deep);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .topbar-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+  }
+
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-mid);
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    background: var(--green-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green-deep);
+  }
+
+  .logout-btn {
+    background: none; border: none;
+    font-size: 12px; color: var(--text-soft);
+    cursor: pointer; padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .logout-btn:hover { background: var(--cream); color: var(--text-mid); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav-item {
+    flex: 1;
+    padding: 10px 0 12px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    border: none; background: transparent;
+    cursor: pointer;
+    font-size: 10px;
+    color: var(--text-soft);
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .nav-item .nav-icon { font-size: 20px; }
+  .nav-item.active { color: var(--green-deep); }
+  .nav-item.active .nav-icon-bg {
+    background: var(--green-pale);
+    border-radius: 10px;
+    padding: 4px 14px;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    flex: 1;
+    padding: 1.25rem;
+    padding-bottom: 80px;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* TYPOGRAPHY */
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-bottom: 1.5rem;
+    font-weight: 300;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+    margin-top: 1.5rem;
+  }
+
+  /* HERO CARD */
+  .hero-card {
+    background: var(--green-deep);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::after {
+    content: '🌿';
+    position: absolute;
+    font-size: 80px;
+    right: -10px; bottom: -10px;
+    opacity: 0.15;
+  }
+  .hero-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .hero-card p {
+    font-size: 13px;
+    color: var(--green-light);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .hero-btn {
+    display: inline-block;
+    background: var(--green-soft);
+    color: var(--white);
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* PROGRESS */
+  .progress-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .progress-row span { font-size: 13px; color: var(--text-mid); }
+  .progress-row strong { font-size: 13px; color: var(--green-mid); }
+  .progress-track {
+    height: 6px; background: var(--cream-dark);
+    border-radius: 3px; margin-bottom: 1.5rem;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--green-soft), var(--green-light));
+  }
+
+  /* CARDS GRID */
+  .cards-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .mini-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .mini-card:hover { transform: translateY(-2px); border-color: var(--green-light); }
+
+  .mini-card-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .bg-green { background: var(--green-pale); }
+  .bg-amber { background: #fef3e2; }
+  .bg-purple { background: #f0eeff; }
+  .bg-coral { background: #feeee8; }
+
+  .mini-card h4 {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-dark); margin-bottom: 3px;
+  }
+  .mini-card p { font-size: 11px; color: var(--text-soft); line-height: 1.4; }
+
+  /* TIP CARD */
+  .tip-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green-soft);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+  }
+  .tip-tag {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--green-mid);
+    background: var(--green-pale);
+    padding: 3px 8px; border-radius: 4px;
+    display: inline-block; margin-bottom: 6px;
+  }
+  .tip-card h4 { font-size: 14px; font-weight: 500; color: var(--text-dark); margin-bottom: 4px; }
+  .tip-card p { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* DIAGNOSTICO */
+  .diag-step { display: none; }
+  .diag-step.active { display: block; }
+
+  .step-indicator {
+    display: flex; gap: 6px; margin-bottom: 1.5rem;
+  }
+  .step-dot {
+    height: 4px; flex: 1; border-radius: 2px;
+    background: var(--cream-dark);
+  }
+  .step-dot.done { background: var(--green-soft); }
+
+  .diag-q {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--text-dark);
+    margin-bottom: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .opt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+
+  .opt-btn {
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    text-align: left; cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .opt-btn:hover { border-color: var(--green-light); }
+  .opt-btn.sel {
+    border-color: var(--green-soft);
+    background: var(--green-pale);
+    color: var(--green-deep);
+  }
+  .opt-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 11px;
+    transition: all 0.15s;
+  }
+  .opt-btn.sel .opt-check {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+    color: white;
+  }
+
+  .diag-btns { display: flex; gap: 10px; }
+  .btn-back {
+    padding: 11px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-mid); cursor: pointer;
+  }
+  .btn-next {
+    flex: 1;
+    padding: 11px;
+    background: var(--green-deep);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; cursor: pointer;
+  }
+
+  /* RESULT */
+  .result-header {
+    text-align: center;
+    padding: 1.5rem 0 1rem;
+  }
+  .result-emoji { font-size: 48px; margin-bottom: 10px; }
+  .result-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; color: var(--text-dark); margin-bottom: 4px;
+  }
+  .result-header p { font-size: 13px; color: var(--text-soft); }
+
+  .rec-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 10px;
+  }
+  .rec-num {
+    width: 24px; height: 24px;
+    background: var(--green-deep);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .rec-card h4 { font-size: 14px; font-weight: 500; color: var(--text-dark); margin-bottom: 4px; }
+  .rec-card p { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* GUIA MODULOS */
+  .modulo {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .modulo:hover { border-color: var(--green-light); }
+  .modulo.locked { opacity: 0.5; cursor: not-allowed; }
+
+  .mod-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; flex-shrink: 0;
+  }
+  .mod-done { background: var(--green-deep); color: white; }
+  .mod-active { background: var(--green-pale); color: var(--green-deep); border: 2px solid var(--green-soft); }
+  .mod-lock { background: var(--cream-dark); color: var(--text-soft); }
+
+  .mod-info { flex: 1; }
+  .mod-title { font-size: 14px; font-weight: 500; color: var(--text-dark); margin-bottom: 2px; }
+  .mod-meta { font-size: 12px; color: var(--text-soft); }
+
+  .mod-badge {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 20px; font-weight: 500;
+  }
+  .badge-done { background: var(--green-pale); color: var(--green-deep); }
+  .badge-active { background: #fef3e2; color: #92500a; }
+  .badge-lock { background: var(--cream-dark); color: var(--text-soft); }
+
+  /* MODULO CONTENT */
+  #modulo-view { display: none; }
+  .mod-back {
+    display: flex; align-items: center; gap: 6px;
+    border: none; background: none;
+    font-size: 14px; color: var(--text-mid);
+    cursor: pointer; margin-bottom: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .mod-content-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem; color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .mod-content-sub { font-size: 13px; color: var(--text-soft); margin-bottom: 1.5rem; }
+
+  .lesson-block {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 12px;
+  }
+  .lesson-block h3 {
+    font-size: 15px; font-weight: 500;
+    color: var(--text-dark); margin-bottom: 8px;
+  }
+  .lesson-block p {
+    font-size: 14px; color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .lesson-block ul {
+    list-style: none; margin-top: 10px;
+  }
+  .lesson-block ul li {
+    font-size: 14px; color: var(--text-mid);
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.6;
+  }
+  .lesson-block ul li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--green-soft);
+  }
+
+  /* ALIMENTOS */
+  .search-box {
+    display: flex; align-items: center; gap: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    background: var(--white);
+    margin-bottom: 1rem;
+  }
+  .search-box input {
+    border: none; background: transparent;
+    flex: 1; font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark); outline: none;
+  }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 2px; }
+  .filter-chip {
+    white-space: nowrap;
+    font-size: 12px; padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-mid);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-chip.on {
+    background: var(--green-deep);
+    color: white; border-color: var(--green-deep);
+  }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .food-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .food-card:hover { transform: translateY(-2px); border-color: var(--green-light); }
+
+  .food-emoji { font-size: 28px; margin-bottom: 8px; }
+  .food-name { font-size: 13px; font-weight: 500; color: var(--text-dark); margin-bottom: 4px; }
+  .food-desc { font-size: 11px; color: var(--text-soft); line-height: 1.5; }
+  .food-chip {
+    display: inline-block; margin-top: 8px;
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--green-pale);
+    color: var(--green-deep); font-weight: 500;
+  }
+
+  /* PERFIL */
+  .profile-header {
+    text-align: center; padding: 1.5rem 0 1.25rem;
+  }
+  .profile-avatar {
+    width: 72px; height: 72px;
+    background: var(--green-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 12px;
+    border: 3px solid var(--green-light);
+  }
+  .profile-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem; color: var(--text-dark); margin-bottom: 2px;
+  }
+  .profile-email { font-size: 13px; color: var(--text-soft); }
+
+  .stat-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin: 1.25rem 0;
+  }
+  .stat-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem; text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 500; color: var(--green-deep); }
+  .stat-label { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  .menu-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .menu-item-left { display: flex; align-items: center; gap: 12px; }
+  .menu-item-icon {
+    width: 36px; height: 36px;
+    background: var(--cream);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .menu-item-text { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+  .menu-item-sub { font-size: 12px; color: var(--text-soft); }
+  .menu-arrow { color: var(--text-soft); font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH / AUTH -->
+<div id="splash">
+  <div class="splash-logo">
+    <div class="splash-icon">🌿</div>
+    <div class="splash-title">Bienestar<br>con Ximena</div>
+    <div class="splash-sub">Nutrición · Hábitos · Salud integral</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchTab('register')">Registrarme</button>
+    </div>
+
+    <div id="tab-login">
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="tucorreo@gmail.com">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-main" onclick="doLogin()">Entrar a mi cuenta</button>
+      <p class="auth-note">¿Olvidaste tu contraseña? <a href="#" style="color:var(--green-mid)">Recuperar</a></p>
+    </div>
+
+    <div id="tab-register" style="display:none">
+      <div class="field">
+        <label>Tu nombre</label>
+        <input type="text" id="reg-name" placeholder="¿Cómo te llamas?">
+      </div>
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="tucorreo@gmail.com">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 8 caracteres">
+      </div>
+      <button class="btn-main" onclick="doRegister()">Crear mi cuenta</button>
+      <p class="auth-note">Al registrarte aceptas los términos de uso y privacidad.</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none; flex-direction:column; min-height:100vh;">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot">🌿</div>
+      <span class="topbar-name">Bienestar</span>
+    </div>
+    <div class="topbar-user">
+      <div class="avatar" id="user-avatar">X</div>
+      <span id="user-name-top">Hola</span>
+      <button class="logout-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- INICIO -->
+    <div id="screen-inicio" class="screen active">
+      <p class="page-title" id="greeting-title">Buenos días 🌱</p>
+      <p class="page-sub">¿En qué trabajamos hoy?</p>
+
+      <div class="hero-card">
+        <h2>Empieza tu diagnóstico</h2>
+        <p>Descubre qué alimentos y hábitos necesitas según tus síntomas y objetivos actuales.</p>
+        <button class="hero-btn" onclick="goTo('diagnostico')">Hacer diagnóstico →</button>
+      </div>
+
+      <div class="progress-row">
+        <span>Tu progreso en la guía</span>
+        <strong>1 de 6 módulos</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:16%"></div>
+      </div>
+
+      <p class="section-label">Accesos rápidos</p>
+      <div class="cards-2">
+        <div class="mini-card" onclick="goTo('guia')">
+          <div class="mini-card-icon bg-green">📚</div>
+          <h4>Guía de hábitos</h4>
+          <p>Aprende paso a paso</p>
+        </div>
+        <div class="mini-card" onclick="goTo('alimentos')">
+          <div class="mini-card-icon bg-amber">🥗</div>
+          <h4>Alimentos</h4>
+          <p>Propiedades sanadoras</p>
+        </div>
+        <div class="mini-card">
+          <div class="mini-card-icon bg-purple">🍳</div>
+          <h4>Recetas</h4>
+          <p>Funcionales por condición</p>
+        </div>
+        <div class="mini-card" onclick="goTo('perfil')">
+          <div class="mini-card-icon bg-coral">👤</div>
+          <h4>Mi perfil</h4>
+          <p>Ver mi progreso</p>
+        </div>
+      </div>
+
+      <p class="section-label">Consejo de hoy</p>
+      <div class="tip-card">
+        <span class="tip-tag">Hábito clave</span>
+        <h4>Empieza con proteína en el desayuno</h4>
+        <p>Incluir proteína en tu primera comida estabiliza el azúcar en sangre, reduce antojos y mejora tu energía desde la mañana.</p>
+      </div>
+      <div class="tip-card">
+        <span class="tip-tag">Microbiota</span>
+        <h4>Come el arcoíris cada semana</h4>
+        <p>Consumir al menos 30 plantas diferentes por semana — frutas, verduras, semillas, hierbas — diversifica y fortalece tu microbiota intestinal.</p>
+      </div>
+    </div>
+
+    <!-- DIAGNOSTICO -->
+    <div id="screen-diagnostico" class="screen">
+      <div id="modulo-view" style="display:none"></div>
+
+      <div id="diag-questions">
+        <p class="page-title">Tu diagnóstico</p>
+        <p class="page-sub">Responde para recibir recomendaciones personalizadas</p>
+
+        <div class="step-indicator">
+          <div class="step-dot done" id="sd1"></div>
+          <div class="step-dot" id="sd2"></div>
+          <div class="step-dot" id="sd3"></div>
+        </div>
+
+        <div class="diag-step active" id="dstep-1">
+          <p class="diag-q">¿Cuál es tu principal preocupación de salud ahora mismo?</p>
+          <div class="opt-list">
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Peso o composición corporal</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Energía baja o fatiga constante</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Digestión e inflamación</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Estado de ánimo o estrés</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Piel, cabello o uñas</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Mejorar mis hábitos en general</button>
+          </div>
+          <div class="diag-btns">
+            <button class="btn-next" onclick="dNext(2)">Siguiente</button>
+          </div>
+        </div>
+
+        <div class="diag-step" id="dstep-2">
+          <p class="diag-q">¿Cómo describirías tu alimentación actual?</p>
+          <div class="opt-list">
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Como bastante procesado o fuera de casa</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Trato de comer sano pero me cuesta la consistencia</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Como relativamente bien pero quiero optimizar</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>No tengo idea de si como bien o mal</button>
+          </div>
+          <div class="diag-btns">
+            <button class="btn-back" onclick="dNext(1)">← Atrás</button>
+            <button class="btn-next" onclick="dNext(3)">Siguiente</button>
+          </div>
+        </div>
+
+        <div class="diag-step" id="dstep-3">
+          <p class="diag-q">¿Cuánta agua tomas al día aproximadamente?</p>
+          <div class="opt-list">
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Menos de 1 litro</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Entre 1 y 2 litros</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Más de 2 litros</button>
+            <button class="opt-btn" onclick="selOpt(this)"><div class="opt-check">✓</div>Casi no tomo agua pura</button>
+          </div>
+          <div class="diag-btns">
+            <button class="btn-back" onclick="dNext(2)">← Atrás</button>
+            <button class="btn-next" onclick="showResults()">Ver mis resultados</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="diag-results" style="display:none">
+        <div class="result-header">
+          <div class="result-emoji">🌱</div>
+          <h2>Tus recomendaciones</h2>
+          <p>Basadas en tus respuestas y evidencia científica</p>
+        </div>
+        <div class="rec-card">
+          <div class="rec-num">1</div>
+          <h4>Regula tu microbiota intestinal</h4>
+          <p>La inflamación y fatiga tienen raíz frecuente en el intestino. Incluye fibra prebiótica (ajo, cebolla, plátano verde) y alimentos fermentados como kéfir o yogurt natural sin azúcar.</p>
+        </div>
+        <div class="rec-card">
+          <div class="rec-num">2</div>
+          <h4>Estabiliza tu glucosa</h4>
+          <p>Combina siempre carbohidratos con proteína o grasa saludable. Evita harinas refinadas en ayunas. Prioriza granos enteros, leguminosas y vegetales fibrosos.</p>
+        </div>
+        <div class="rec-card">
+          <div class="rec-num">3</div>
+          <h4>Hidratación como prioridad</h4>
+          <p>Muchos síntomas de fatiga, dolor de cabeza y dificultad para concentrarte son simplemente deshidratación crónica leve. Lleva agua contigo y establece horarios.</p>
+        </div>
+        <button class="btn-main" onclick="goTo('guia')" style="margin-top:0.5rem">Ver mi guía personalizada →</button>
+        <button class="btn-back" style="width:100%; margin-top:10px; text-align:center;" onclick="resetDiag()">Hacer diagnóstico de nuevo</button>
+      </div>
+    </div>
+
+    <!-- GUIA -->
+    <div id="screen-guia" class="screen">
+      <div id="guia-list">
+        <p class="page-title">Guía de hábitos</p>
+        <p class="page-sub">Tu programa completo de nutrición y bienestar</p>
+        <div class="progress-row">
+          <span>Progreso</span><strong>1 de 6 módulos</strong>
+        </div>
+        <div class="progress-track" style="margin-bottom:1.5rem">
+          <div class="progress-fill" style="width:16%"></div>
+        </div>
+        <div id="modulos-container"></div>
+      </div>
+      <div id="guia-modulo" style="display:none"></div>
+    </div>
+
+    <!-- ALIMENTOS -->
+    <div id="screen-alimentos" class="screen">
+      <p class="page-title">Alimentos sanadores</p>
+      <p class="page-sub">Descubre las propiedades de cada alimento</p>
+      <div class="search-box">
+        <span style="color:var(--text-soft);font-size:16px">🔍</span>
+        <input type="text" placeholder="Busca un alimento..." oninput="filterFoods(this.value)">
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip on" onclick="setFilter(this,'todos')">Todos</button>
+        <button class="filter-chip" onclick="setFilter(this,'antiinflamatorio')">Antiinflamatorio</button>
+        <button class="filter-chip" onclick="setFilter(this,'digestión')">Digestión</button>
+        <button class="filter-chip" onclick="setFilter(this,'energía')">Energía</button>
+        <button class="filter-chip" onclick="setFilter(this,'microbiota')">Microbiota</button>
+        <button class="filter-chip" onclick="setFilter(this,'antioxidante')">Antioxidante</button>
+      </div>
+      <div class="food-grid" id="food-grid"></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="screen-perfil" class="screen">
+      <div class="profile-header">
+        <div class="profile-avatar">🌿</div>
+        <div class="profile-name" id="profile-name">Mi perfil</div>
+        <div class="profile-email" id="profile-email">correo@email.com</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num">1</div><div class="stat-label">Módulos</div></div>
+        <div class="stat-box"><div class="stat-num">3</div><div class="stat-label">Diagnósticos</div></div>
+        <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Días activa</div></div>
+      </div>
+      <p class="section-label">Mi cuenta</p>
+      <div class="menu-item">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">📋</div>
+          <div><div class="menu-item-text">Mis diagnósticos</div><div class="menu-item-sub">Ver historial</div></div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">⚙️</div>
+          <div><div class="menu-item-text">Configuración</div><div class="menu-item-sub">Datos y preferencias</div></div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="doLogout()">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">🚪</div>
+          <div><div class="menu-item-text">Cerrar sesión</div><div class="menu-item-sub">Salir de mi cuenta</div></div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-inicio" onclick="goTo('inicio')">
+      <div class="nav-icon-bg"><span class="nav-icon">🏠</span></div>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" id="nav-diagnostico" onclick="goTo('diagnostico')">
+      <span class="nav-icon">🩺</span>
+      <span>Diagnóstico</span>
+    </button>
+    <button class="nav-item" id="nav-guia" onclick="goTo('guia')">
+      <span class="nav-icon">📚</span>
+      <span>Guía</span>
+    </button>
+    <button class="nav-item" id="nav-alimentos" onclick="goTo('alimentos')">
+      <span class="nav-icon">🥗</span>
+      <span>Alimentos</span>
+    </button>
+    <button class="nav-item" id="nav-perfil" onclick="goTo('perfil')">
+      <span class="nav-icon">👤</span>
+      <span>Perfil</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// DATA
+const modulos = [
+  { num:1, title:'¿Qué es realmente la nutrición?', meta:'Alimentación, nutrición y dieta · 8 min', status:'done',
+    contenido: [
+      { h:'La diferencia entre alimentación y nutrición', p:'Alimentarse es el acto de consumir alimentos. Nutrirse es que esos alimentos realmente le den a tu cuerpo lo que necesita para funcionar bien. Puedes comer mucho y aun así estar desnutrida si tus elecciones no son las adecuadas.' },
+      { h:'¿Qué es una dieta?', p:'La palabra "dieta" no significa restricción — significa el conjunto habitual de alimentos que consume una persona. Tu dieta es tu patrón alimentario cotidiano, no un régimen temporal.' },
+      { h:'Los 3 pilares de la nutrición', items:['Suficiencia: comer la cantidad adecuada de energía y nutrientes','Calidad: elegir alimentos densos en nutrientes sobre calorías vacías','Consistencia: los hábitos diarios pesan más que las decisiones esporádicas'] }
+    ]
+  },
+  { num:2, title:'Macros y micros esenciales', meta:'Carbohidratos, proteínas, grasas, vitaminas · 12 min', status:'active',
+    contenido: [
+      { h:'Macronutrientes: la energía', p:'Los macronutrientes son carbohidratos, proteínas y grasas. Todos son necesarios — el problema no es el nutriente, sino la calidad y proporción de cada uno en tu dieta.' },
+      { h:'Proteínas: mucho más que músculo', p:'Las proteínas son esenciales para reparar tejidos, producir enzimas, hormonas y anticuerpos. Fuentes completas: carnes magras, huevo, leguminosas combinadas con cereal, lácteos.' },
+      { h:'Grasas: las incomprendidas', items:['Grasas buenas (insaturadas): aguacate, nueces, aceite de oliva, pescados grasos','Grasas a limitar: saturadas en exceso (carnes grasas, mantequilla en grandes cantidades)','Grasas a evitar: trans (productos ultra-procesados, margarinas hidrogenadas)'] }
+    ]
+  },
+  { num:3, title:'El plato balanceado', meta:'Porciones, calidad vs cantidad · 10 min', status:'lock' },
+  { num:4, title:'Mitos que te han confundido', meta:'Cenar engorda, fruta en la noche y más · 9 min', status:'lock' },
+  { num:5, title:'Meal prep y compras inteligentes', meta:'Planificación, etiquetas, preparación · 11 min', status:'lock' },
+  { num:6, title:'Estilo de vida integral', meta:'Sueño, estrés, hidratación, ejercicio · 13 min', status:'lock' }
+];
+
+const foods = [
+  { emoji:'🥑', name:'Aguacate', desc:'Grasas monoinsaturadas que reducen inflamación y mejoran absorción de nutrientes liposolubles', tag:'antiinflamatorio' },
+  { emoji:'🫐', name:'Arándanos', desc:'Alto en antioxidantes, protegen el cerebro y reducen estrés oxidativo celular', tag:'antioxidante' },
+  { emoji:'🥦', name:'Brócoli', desc:'Sulforafano con efecto detox hepático y propiedades anticancerígenas comprobadas', tag:'digestión' },
+  { emoji:'🧄', name:'Ajo', desc:'Prebiótico natural, antibacteriano y cardioprotector. Nutre tu microbiota intestinal', tag:'microbiota' },
+  { emoji:'🐟', name:'Salmón', desc:'Omega-3 EPA y DHA esenciales para reducir inflamación sistémica y salud cerebral', tag:'antiinflamatorio' },
+  { emoji:'🌱', name:'Linaza', desc:'Lignanos, fibra soluble y ALA (omega-3 vegetal). Regula hormonas y colesterol', tag:'energía' },
+  { emoji:'🫘', name:'Leguminosas', desc:'Proteína vegetal completa (combinada con cereal), fibra prebiótica y hierro no-hemo', tag:'microbiota' },
+  { emoji:'🥚', name:'Huevo', desc:'Proteína completa de alta biodisponibilidad. Rico en colina, esencial para el cerebro', tag:'energía' },
+  { emoji:'🫚', name:'Aceite de oliva', desc:'Polifenoles antiinflamatorios y oleocantal con efectos similares al ibuprofeno natural', tag:'antiinflamatorio' },
+  { emoji:'🍠', name:'Camote', desc:'Betacaroteno, vitamina C y fibra. Carbohidrato complejo que no dispara la glucosa', tag:'energía' },
+  { emoji:'🥬', name:'Espinaca', desc:'Hierro, folato, magnesio y luteína. Potencia la energía y protege la visión', tag:'energía' },
+  { emoji:'🫙', name:'Kéfir', desc:'Probiótico potente. Repuebla la microbiota y mejora inmunidad y estado de ánimo', tag:'microbiota' }
+];
+
+let currentFilter = 'todos';
+
+// AUTH
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
+  event.target.classList.add('active');
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value || 'usuario@email.com';
+  const name = email.split('@')[0];
+  startApp(name, email);
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value || 'Usuario';
+  const email = document.getElementById('reg-email').value || 'usuario@email.com';
+  startApp(name, email);
+}
+
+function startApp(name, email) {
+  localStorage.setItem('bx_user', JSON.stringify({ name, email }));
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+  document.getElementById('user-name-top').textContent = name.split(' ')[0];
+  document.getElementById('profile-name').textContent = name;
+  document.getElementById('profile-email').textContent = email;
+  const h = new Date().getHours();
+  const gr = h < 12 ? 'Buenos días' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
+  document.getElementById('greeting-title').textContent = gr + ' ' + name.split(' ')[0] + ' 🌱';
+  renderModulos();
+  renderFoods(foods);
+}
+
+function doLogout() {
+  localStorage.removeItem('bx_user');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+}
+
+// AUTO LOGIN
+window.addEventListener('load', () => {
+  const u = localStorage.getItem('bx_user');
+  if (u) {
+    const { name, email } = JSON.parse(u);
+    startApp(name, email);
+  }
+});
+
+// NAVIGATION
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.getElementById('nav-' + screen).classList.add('active');
+}
+
+// DIAGNOSTICO
+function selOpt(el) {
+  el.closest('.opt-list').querySelectorAll('.opt-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function dNext(step) {
+  document.querySelectorAll('.diag-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('dstep-' + step).classList.add('active');
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('sd' + i).classList.toggle('done', i <= step);
+  }
+}
+
+function showResults() {
+  document.getElementById('diag-questions').style.display = 'none';
+  document.getElementById('diag-results').style.display = 'block';
+}
+
+function resetDiag() {
+  document.getElementById('diag-results').style.display = 'none';
+  document.getElementById('diag-questions').style.display = 'block';
+  dNext(1);
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('sel'));
+}
+
+// MODULOS
+function renderModulos() {
+  const c = document.getElementById('modulos-container');
+  c.innerHTML = modulos.map(m => `
+    <div class="modulo ${m.status === 'lock' ? 'locked' : ''}" onclick="${m.status !== 'lock' ? 'openModulo(' + m.num + ')' : ''}">
+      <div class="mod-num mod-${m.status === 'done' ? 'done' : m.status === 'active' ? 'active' : 'lock'}">
+        ${m.status === 'done' ? '✓' : m.num}
+      </div>
+      <div class="mod-info">
+        <div class="mod-title">Módulo ${m.num} — ${m.title}</div>
+        <div class="mod-meta">${m.meta}</div>
+      </div>
+      <span class="mod-badge badge-${m.status === 'done' ? 'done' : m.status === 'active' ? 'active' : 'lock'}">
+        ${m.status === 'done' ? 'Completado' : m.status === 'active' ? 'En curso' : 'Bloqueado'}
+      </span>
+    </div>
+  `).join('');
+}
+
+function openModulo(num) {
+  const m = modulos.find(x => x.num === num);
+  const view = document.getElementById('guia-modulo');
+  view.innerHTML = `
+    <button class="mod-back" onclick="closeModulo()">← Volver a la guía</button>
+    <div class="mod-content-title">Módulo ${m.num}</div>
+    <div class="mod-content-sub">${m.title}</div>
+    ${m.contenido.map(b => `
+      <div class="lesson-block">
+        <h3>${b.h}</h3>
+        ${b.p ? `<p>${b.p}</p>` : ''}
+        ${b.items ? `<ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+      </div>
+    `).join('')}
+    <button class="btn-main" onclick="closeModulo()" style="margin-top:0.5rem">Marcar como leído</button>
+  `;
+  document.getElementById('guia-list').style.display = 'none';
+  view.style.display = 'block';
+}
+
+function closeModulo() {
+  document.getElementById('guia-list').style.display = 'block';
+  document.getElementById('guia-modulo').style.display = 'none';
+}
+
+// ALIMENTOS
+function renderFoods(list) {
+  document.getElementById('food-grid').innerHTML = list.map(f => `
+    <div class="food-card">
+      <div class="food-emoji">${f.emoji}</div>
+      <div class="food-name">${f.name}</div>
+      <div class="food-desc">${f.desc}</div>
+      <span class="food-chip">${f.tag}</span>
+    </div>
+  `).join('');
+}
+
+function setFilter(el, tag) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  currentFilter = tag;
+  const filtered = tag === 'todos' ? foods : foods.filter(f => f.tag === tag);
+  renderFoods(filtered);
+}
+
+function filterFoods(q) {
+  const filtered = foods.filter(f =>
+    f.name.toLowerCase().includes(q.toLowerCase()) ||
+    f.desc.toLowerCase().includes(q.toLowerCase())
+  );
+  renderFoods(filtered);
+}
+</script>
+</body>
+</html>
